@@ -25,32 +25,55 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 const notes = [
-  { key: 'A', sound: 'assets/sounds/sound_C.mp3', label: 'C' },
-  { key: 'S', sound: 'assets/sounds/sound_D.mp3', label: 'D' },
-  { key: 'D', sound: 'assets/sounds/sound_E.mp3', label: 'E' },
-  { key: 'F', sound: 'assets/sounds/sound_F.mp3', label: 'F' },
-  { key: 'G', sound: 'assets/sounds/sound_G.mp3', label: 'G' },
-  { key: 'H', sound: 'assets/sounds/sound_A.mp3', label: 'A' },
-  { key: 'J', sound: 'assets/sounds/sound_B.mp3', label: 'B' }
+  { key: 'A', sound: 'assets/sounds/sound_C.mp3', label: 'C', position: 0 },
+  { key: 'S', sound: 'assets/sounds/sound_D.mp3', label: 'D', position: 1 },
+  { key: 'D', sound: 'assets/sounds/sound_E.mp3', label: 'E', position: 2 },
+  { key: 'F', sound: 'assets/sounds/sound_F.mp3', label: 'F', position: 3 },
+  { key: 'G', sound: 'assets/sounds/sound_G.mp3', label: 'G', position: 4 },
+  { key: 'H', sound: 'assets/sounds/sound_A.mp3', label: 'A', position: 5 },
+  { key: 'J', sound: 'assets/sounds/sound_B.mp3', label: 'B', position: 6 },
+    
+  { type: 'black', position: 0.5 },
+  { type: 'black', position: 1.5 },
+  { type: 'black', position: 3.5 },
+  { type: 'black', position: 4.5 },
+  { type: 'black', position: 5.5 }
 ];
 
 function createPianoKey(note) {
   const keyElement = document.createElement('div');
-  keyElement.className = 'piano-key';
-  keyElement.dataset.key = note.key;
-  keyElement.dataset.sound = note.sound;
+
+  if (note.type === 'black') {
+    keyElement.className = 'piano-key black-key';
+  } else {
+    keyElement.className = 'piano-key';
+  }
+
+  keyElement.dataset.position = note.position;
+  
+  if (note.key) {
+    keyElement.dataset.key = note.key;
+  }
+
+  if (note.sound) {
+    keyElement.dataset.sound = note.sound;
+  }
 
   const keyLabel = document.createElement('div');
   keyLabel.className = 'key-label';
-  keyLabel.textContent = note.label;
+  keyLabel.textContent = note.label || '';
 
   const keyHotkey = document.createElement('div');
   keyHotkey.className = 'key-hotkey';
-  keyHotkey.textContent = note.key;
+  keyHotkey.textContent = note.key || '';
 
   const editBtn = document.createElement('button');
   editBtn.className = 'edit-btn';
   editBtn.textContent = '✎';
+
+  if (note.type === 'black') {
+    editBtn.style.display = 'none';
+  }
 
   keyElement.appendChild(keyLabel);
   keyElement.appendChild(keyHotkey);
@@ -78,7 +101,7 @@ function createSequencer() {
   const sequenceInput = document.createElement('input');
   sequenceInput.type = 'text';
   sequenceInput.className = 'sequence-input';
-  sequenceInput.placeholder = 'Type sequence (e.g.: ASDFGHJ)';
+  sequenceInput.placeholder = 'Enter sequence sounds(e.g.: ASDFGHJ)';
   sequenceInput.maxLength = 14;
 
   const playBtn = document.createElement('button');
