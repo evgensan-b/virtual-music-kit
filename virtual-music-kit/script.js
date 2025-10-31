@@ -3,6 +3,7 @@ let editInput = null;
 let currentEditingKey = null;
 const AVAILABLE_SOUNDS_COUNT = 7;
 const MAX_SEQUENCE_LENGTH = AVAILABLE_SOUNDS_COUNT * 2;
+let isEditingMode = false;
 
 function preloadSounds() {
   notes.forEach(note => {
@@ -110,6 +111,9 @@ function createPianoKey(note) {
       if (event.target.classList.contains('edit-btn')) {
         return
       }
+      if (isEditingMode) {
+        return;
+      }
 
       event.preventDefault();
       playSound(note.key);
@@ -135,27 +139,53 @@ function createSequencer() {
   const sequencer = document.createElement('div');
   sequencer.className = 'sequencer';
 
+  const inputContainer = document.createElement('div');
+  inputContainer.className = 'input-container';
+
   const sequenceInput = document.createElement('input');
   sequenceInput.type = 'text';
   sequenceInput.className = 'sequence-input';
   
   const allowedKeys = getAllowedKeys().split('').join(' ');
   sequenceInput.placeholder = 'Enter sequence (e.g.: ' + allowedKeys + ')';
-  
   sequenceInput.maxLength = MAX_SEQUENCE_LENGTH;
 
-  sequenceInput.addEventListener('input', function(event) {
-    handleSequenceInput(event);
-  });
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'clear-btn';
+  clearBtn.innerHTML = '×';
 
   const playBtn = document.createElement('button');
   playBtn.className = 'play-btn';
   playBtn.textContent = 'Play Sequence';
 
-  sequencer.appendChild(sequenceInput);
+  sequenceInput.addEventListener('input', function(event) {
+    handleSequenceInput(event);
+    updateClearButtonVisibility(this, clearBtn);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    sequenceInput.value = '';
+    sequenceInput.focus();
+    updateClearButtonVisibility(sequenceInput, clearBtn);
+    updateInputValidation(sequenceInput, '');
+  });
+
+  inputContainer.appendChild(sequenceInput);
+  inputContainer.appendChild(clearBtn);
+  sequencer.appendChild(inputContainer);
   sequencer.appendChild(playBtn);
 
+  updateClearButtonVisibility(sequenceInput, clearBtn);
+
   return sequencer;
+}
+
+function updateClearButtonVisibility(input, clearBtn) {
+  if (input.value.length > 0) {
+    clearBtn.style.display = 'block';
+  } else {
+    clearBtn.style.display = 'none';
+  }
 }
 
 function createFooter() {
@@ -198,6 +228,10 @@ function createFooter() {
 }
 
 function playSound(key) {
+  if (isEditingMode) {
+    return;
+  }
+
   const audio = audioElements[key];
   if (audio) {
     audio.currentTime = 0;
@@ -210,6 +244,10 @@ function playSound(key) {
 
 function handleKeyDown(event) {
   if (event.target.classList.contains('sequence-input')) {
+    return;
+  }
+
+  if (isEditingMode) {
     return;
   }
 
@@ -234,7 +272,11 @@ function handleKeyUp(event) {
   if (event.target.classList.contains('sequence-input')) {
     return;
   }
-    
+  
+  if (isEditingMode) {
+    return;
+  }
+
   const normalizedKey = normalizeKey(event.key);
   if (!/^[A-Z]$/.test(normalizedKey)) return;
     
@@ -256,8 +298,12 @@ function deactivateKey(keyElement) {
 }
 
 function showEditInput(keyElement, currentKey) {
-  if (editInput) return;
-    
+  if (editInput) {
+    return
+  };
+  
+  isEditingMode = true;
+
   currentEditingKey = keyElement;
     
   editInput = document.createElement('input');
@@ -330,6 +376,7 @@ function hideEditInput() {
     editInput = null;
   }
   currentEditingKey = null;
+  isEditingMode = false;
 }
 
 function isValidKey(key) {
