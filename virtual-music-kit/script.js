@@ -1,6 +1,8 @@
 const audioElements = {};
 let editInput = null;
 let currentEditingKey = null;
+const AVAILABLE_SOUNDS_COUNT = 7;
+const MAX_SEQUENCE_LENGTH = AVAILABLE_SOUNDS_COUNT * 2;
 
 function preloadSounds() {
   notes.forEach(note => {
@@ -105,6 +107,10 @@ function createPianoKey(note) {
 
   if (note.key) {
     keyElement.addEventListener('mousedown', (event) => {
+      if (event.target.classList.contains('edit-btn')) {
+        return
+      }
+
       event.preventDefault();
       playSound(note.key);
     });
@@ -132,8 +138,15 @@ function createSequencer() {
   const sequenceInput = document.createElement('input');
   sequenceInput.type = 'text';
   sequenceInput.className = 'sequence-input';
-  sequenceInput.placeholder = 'Enter sequence sounds(e.g.: ASDFGHJ)';
-  sequenceInput.maxLength = 14;
+  
+  const allowedKeys = getAllowedKeys().split('').join(' ');
+  sequenceInput.placeholder = 'Enter sequence (e.g.: ' + allowedKeys + ')';
+  
+  sequenceInput.maxLength = MAX_SEQUENCE_LENGTH;
+
+  sequenceInput.addEventListener('input', function(event) {
+    handleSequenceInput(event);
+  });
 
   const playBtn = document.createElement('button');
   playBtn.className = 'play-btn';
@@ -196,6 +209,10 @@ function playSound(key) {
 }
 
 function handleKeyDown(event) {
+  if (event.target.classList.contains('sequence-input')) {
+    return;
+  }
+
   if (event.repeat) return;
     
   const normalizedKey = normalizeKey(event.key);
@@ -214,11 +231,13 @@ function handleKeyDown(event) {
 }
 
 function handleKeyUp(event) {
-  const normalizedKey = normalizeKey(event.key);
-  if (!/^[A-Z]$/.test(normalizedKey)) {
+  if (event.target.classList.contains('sequence-input')) {
     return;
   }
-
+    
+  const normalizedKey = normalizeKey(event.key);
+  if (!/^[A-Z]$/.test(normalizedKey)) return;
+    
   const note = notes.find(n => n.key === normalizedKey);
   if (note && note.key) {
     const keyElement = document.querySelector(`[data-key="${normalizedKey}"]`);
@@ -351,6 +370,7 @@ function updateKeyAssignment(oldKey, newKey) {
   }
 
   updateKeyboardHandlers();
+  updateSequenceInputPlaceholder();
 }
 
 function normalizeKey(key) {
@@ -367,4 +387,70 @@ function normalizeKey(key) {
   const normalizedKey = ruToEn[upperKey] || upperKey;
     
   return normalizedKey;
+}
+
+function handleSequenceInput(event) {
+  const input = event.target;
+  const originalValue = input.value;
+  const allowedKeys = getAllowedKeys();
+  let filteredValue = '';
+
+  for (let i = 0; i < originalValue.length; i += 1) {
+    const char = originalValue[i];
+
+    if (allowedKeys.includes(char.toUpperCase())) {
+      filteredValue += char;
+    }
+  }
+  
+  if (filteredValue.length > MAX_SEQUENCE_LENGTH) {
+    filteredValue = filteredValue.substring(0, MAX_SEQUENCE_LENGTH);
+  }
+  
+  input.value = filteredValue;
+  updateInputValidation(input, filteredValue);
+}
+
+function updateInputValidation(input, value) {
+  input.classList.remove('valid', 'invalid');
+  
+  if (value.length > 0) {
+    input.classList.add('valid');
+  }
+}
+
+function handleSequenceKeyDown(event) {
+  const allowedKeys = [
+    'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 
+    'Tab', 'Home', 'End', 'Enter'
+  ];
+  
+  if (/^[a-zA-Z]$/.test(event.key)) {
+    const normalizedKey = normalizeKey(event.key).toUpperCase();
+    const note = notes.find(n => n.key === normalizedKey && n.sound);
+    
+    if (!note) {
+      event.preventDefault();
+      return;
+    }
+  }
+  else if (!allowedKeys.includes(event.key)) {
+    event.preventDefault();
+  }
+}
+
+function getAllowedKeys() {
+  return notes
+    .filter(note => note.key && note.sound)
+    .map(note => note.key)
+    .join('')
+    .toUpperCase();
+}
+
+function updateSequenceInputPlaceholder() {
+  const sequenceInput = document.querySelector('.sequence-input');
+  if (sequenceInput) {
+    const allowedKeys = getAllowedKeys().split('').join(' ');
+    sequenceInput.placeholder = 'Enter sequence (e.g.: ' + allowedKeys + ')';
+  }
 }
