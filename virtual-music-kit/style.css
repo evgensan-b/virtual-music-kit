@@ -84,6 +84,20 @@ button {
   box-shadow: 0 2px 4px rgba(0 0 0 / 0.2);
 }
 
+body.playback-mode .piano-key {
+  cursor: not-allowed;
+}
+
+body.playback-mode .piano-key:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+body.playback-mode .piano-key:active {
+  transform: none;
+  box-shadow: none;
+}
+
 .piano-key.active {
   transform: translateY(4px);
   box-shadow: 0 2px 4px rgba(0 0 0 / 0.2);
@@ -92,12 +106,12 @@ button {
 .key-label {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #333;
+  color: #000;
 }
 
 .key-hotkey {
   font-size: 1rem;
-  color: #666;
+  color: #999;
   background-color: #f0f0f0;
   padding: 4px 8px;
   border-radius: 4px;
@@ -105,21 +119,27 @@ button {
 
 .edit-btn {
   background: none;
-  border: none;
   font-size: 1rem;
-  cursor: pointer;
   color: #999;
   padding: 5px;
 }
 
 .edit-btn:hover {
-  color: #1a252f;
+  color: #000;
+}
+
+body.playback-mode .edit-btn {
+  cursor: not-allowed;
+}
+
+body.playback-mode .edit-btn:hover {
+  color: #999;
 }
 
 .black-key {
   inline-size: clamp(0.9375rem, 0.3774rem + 2.3585vw, 2.5rem);
   block-size: clamp(4.375rem, 3.1427rem + 5.1887vw, 7.8125rem);
-  background-color: #1a252f;
+  background-color: #000;
   padding: 10px 5px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.3);
   border-radius: 5px;
@@ -180,14 +200,23 @@ button {
   box-shadow: 0 2p 4px rgba(0 0 0 / 0.1);
 }
 
+.sequence-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.play-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .clear-btn {
   position: absolute;
   right: 5px;
   top: 30%;
-  background-color: #ccc;
-  color: #666;
+  background-color: #f0f0f0;
+  color: #999;
   border-radius: 50%;
-  cursor: pointer;
   font-size: 14px;
 }
 
@@ -201,10 +230,7 @@ button {
   font-size: 1rem;
   background: #4caf50;
   color: #fff;
-  border: none;
   border-radius: 8px;
-  cursor: pointer;
-  box-shadow: 0 2p 4px rgba(0 0 0 / 0.2);
   transition: background 0.2s;
 }
 

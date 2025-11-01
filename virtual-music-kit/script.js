@@ -4,6 +4,7 @@ let currentEditingKey = null;
 const AVAILABLE_SOUNDS_COUNT = 7;
 const MAX_SEQUENCE_LENGTH = AVAILABLE_SOUNDS_COUNT * 2;
 let isEditingMode = false;
+let isPlayingSequence = false;
 
 function preloadSounds() {
   notes.forEach(note => {
@@ -108,7 +109,7 @@ function createPianoKey(note) {
 
   if (note.key) {
     keyElement.addEventListener('mousedown', (event) => {
-      if (event.target.classList.contains('edit-btn')) {
+      if (isPlayingSequence || isEditingMode || event.target.classList.contains('edit-btn')) {
         return
       }
       if (isEditingMode) {
@@ -157,6 +158,13 @@ function createSequencer() {
   const playBtn = document.createElement('button');
   playBtn.className = 'play-btn';
   playBtn.textContent = 'Play Sequence';
+
+  playBtn.addEventListener('click', () => {
+    const sequenceInput = document.querySelector('.sequence-input');
+    if (sequenceInput && sequenceInput.value && !isPlayingSequence) {
+      playSequence(sequenceInput.value);
+    }
+  });
 
   sequenceInput.addEventListener('input', function(event) {
     handleSequenceInput(event);
@@ -243,7 +251,7 @@ function playSound(key) {
 }
 
 function handleKeyDown(event) {
-  if (event.target.classList.contains('sequence-input')) {
+  if (isEditingMode || isPlayingSequence || event.target.classList.contains('sequence-input')) {
     return;
   }
 
@@ -500,4 +508,69 @@ function updateSequenceInputPlaceholder() {
     const allowedKeys = getAllowedKeys().split('').join(' ');
     sequenceInput.placeholder = 'Enter sequence (e.g.: ' + allowedKeys + ')';
   }
+}
+
+async function playSequence(sequence) {
+  if (isPlayingSequence) return;
+  
+  isPlayingSequence = true;
+  disableInteractions(true);
+  
+  const sequenceText = sequence.toUpperCase();
+  
+  for (let i = 0; i < sequenceText.length; i++) {
+    const key = sequenceText[i];
+    
+    const note = notes.find(n => n.key === key && n.sound);
+    if (!note) continue;
+    
+    playSound(key);
+    
+    const keyElement = document.querySelector(`[data-key="${key}"]`);
+    if (keyElement) {
+      keyElement.classList.add('active');
+      
+      setTimeout(() => {
+        keyElement.classList.remove('active');
+      }, 300);
+    }
+    
+    if (i < sequenceText.length - 1) {
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
+  }
+  
+  setTimeout(() => {
+    isPlayingSequence = false;
+    disableInteractions(false);
+  }, 500);
+}
+
+function disableInteractions(disabled) {
+  const sequenceInput = document.querySelector('.sequence-input');
+  const playBtn = document.querySelector('.play-btn');
+  const clearBtn = document.querySelector('.clear-btn');
+  const editButtons = document.querySelectorAll('.edit-btn');
+  
+  if (sequenceInput) {
+    sequenceInput.disabled = disabled;
+    sequenceInput.classList.toggle('disabled', disabled);
+  }
+  
+  if (playBtn) {
+    playBtn.disabled = disabled;
+    playBtn.classList.toggle('disabled', disabled);
+  }
+  
+  if (clearBtn) {
+    clearBtn.disabled = disabled;
+    clearBtn.style.display = disabled ? 'none' : (sequenceInput.value ? 'block' : 'none');
+  }
+  
+  editButtons.forEach(btn => {
+    btn.disabled = disabled;
+    btn.classList.toggle('disabled', disabled);
+  });
+  
+  document.body.classList.toggle('playback-mode', disabled);
 }
