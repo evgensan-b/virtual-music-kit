@@ -5,6 +5,7 @@ const AVAILABLE_SOUNDS_COUNT = 7;
 const MAX_SEQUENCE_LENGTH = AVAILABLE_SOUNDS_COUNT * 2;
 let isEditingMode = false;
 let isPlayingSequence = false;
+let isKeyProcessing = false;
 
 function preloadSounds() {
   notes.forEach(note => {
@@ -251,21 +252,24 @@ function playSound(key) {
 }
 
 function handleKeyDown(event) {
-  if (isEditingMode || isPlayingSequence || event.target.classList.contains('sequence-input')) {
+  if (event.target.classList.contains('sequence-input')) {
     return;
   }
 
-  if (isEditingMode) {
+  if (isEditingMode || isPlayingSequence || isKeyProcessing) {
     return;
   }
 
-  if (event.repeat) return;
+  if (event.repeat) {
+    return;
+  };
     
   const normalizedKey = normalizeKey(event.key);
   if (!/^[A-Z]$/.test(normalizedKey)) return;
     
   const note = notes.find(n => n.key === normalizedKey);
   if (note && note.key) {
+    isKeyProcessing = true;
     event.preventDefault();
     playSound(normalizedKey);
         
@@ -273,6 +277,10 @@ function handleKeyDown(event) {
     if (keyElement) {
       activateKey(keyElement);
     }
+
+    setTimeout(() => {
+      isKeyProcessing = false;
+    }, 300);
   }
 }
 
