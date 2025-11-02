@@ -54,7 +54,6 @@ button {
   display: flex;
   justify-content: center;
   gap: clamp(0.3125rem, 0.2005rem + 0.4717vw, 0.625rem);
-  flex-wrap: wrap;
   margin-block-end: 30px;
 }
 
@@ -217,7 +216,7 @@ body.playback-mode .edit-btn:hover {
   background-color: #f0f0f0;
   color: #999;
   border-radius: 50%;
-  font-size: 14px;
+  font-size: 1rem;
 }
 
 .clear-btn:hover {
